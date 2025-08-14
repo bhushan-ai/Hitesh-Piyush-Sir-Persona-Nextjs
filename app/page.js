@@ -1,103 +1,155 @@
-import Image from "next/image";
+"use client";
+
+import { Send } from "lucide-react";
+import { use, useEffect, useRef, useState } from "react";
+import Header from "./components/Header";
+import { ShineBorder } from "@/components/magicui/shine-border";
+import { TypingAnimation } from "@/components/magicui/typing-animation";
+import { Skeleton } from "@/components/ui/skeleton";
+import { BorderBeam } from "@/components/magicui/border-beam";
+import { RippleButton } from "@/components/magicui/ripple-button";
+import { ShimmerButton } from "@/components/magicui/shimmer-button";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [message, setMessage] = useState([]);
+  const [selectedPersona, setSelectedPersona] = useState("Hitesh");
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const messagesEndRef = useRef(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [message, loading]);
+
+  const personas = {
+    Hitesh: {
+      name: "Hitesh Chaudhary",
+      desc: "Teacher and Youtuber ",
+    },
+    Piyush: {
+      name: "Piyush Garg",
+      desc: "Software Engineer and Teacher",
+    },
+  };
+
+  const handleSend = async () => {
+    if (!input.trim()) return;
+
+    setLoading(true);
+
+    const newMsg = { role: "user", content: input, persona: selectedPersona };
+    setMessage((prev) => [...prev, newMsg]);
+    setInput("");
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persona: selectedPersona, input }),
+      });
+
+      const data = await res.json();
+
+      setMessage((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: data.reply,
+          persona: selectedPersona,
+        },
+      ]);
+    } catch (error) {
+      setMessage((prev) => [
+        ...prev,
+        { role: "assistant", content: "Error: " + error.message },
+      ]);
+    }
+
+    setLoading(false);
+  };
+
+  return (
+    <div className="bg-black h-fit w-full">
+      <div className="min-h-screen bg-black text-white max-w-3xl mx-auto space-y-4">
+        <Header />
+        {/* Persona Selector */}
+        <div className="flex item-center justify-center gap-5">
+          {Object.entries(personas).map(([key, p]) => (
+            <button
+              key={key}
+              onClick={() => {
+                setSelectedPersona(key);
+                setMessage([]);
+              }}
+              className={`px-4 py-2 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 ${
+                selectedPersona === key
+                  ? "bg-gradient-to-r from-[#0f2027] via-[#203a43] to-[#2c5364] text-white shadow-[0_0_15px_#38bdf8,0_0_30px_#38bdf8]"
+                  : "bg-gradient-to-r from-gray-800 via-gray-900 to-black text-gray-200 hover:shadow-[0_0_15px_#00eaff,0_0_30px_#00eaff]"
+              }`}
+            >
+              <div className="font-semibold">{p.name}</div>
+              <div className="text-xs ">{p.desc}</div>
+            </button>
+          ))}
+        </div>{" "}
+        <div className="border rounded-lg p-4 h-96 overflow-y-auto shadow scrollbar-hidden ">
+          {message.length === 0 ? (
+            <p className="text-gray-400 text-center">No messages yet...</p>
+          ) : (
+            <>
+              {message.map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`mb-3 ${
+                    msg.role === "user" ? "text-right" : "text-left"
+                  }`}
+                >
+                  <div
+                    className={`inline-block px-4 py-3 rounded-2xl shadow-md transition-all duration-300 ${
+                      msg.role === "user"
+                        ? "bg-gradient-to-r from-[#0f2027] via-[#203a43] to-[#2c5364] text-white shadow-[0_0_10px_#38bdf8]"
+                        : "bg-gradient-to-r from-gray-700 via-gray-800 to-gray-900 text-gray-100 shadow-[0_0_10px_#555]"
+                    }`}
+                  >
+                    {msg.content}
+                  </div>
+                </div>
+              ))}
+
+              {/* Typing animation when loading */}
+              {loading && (
+                <div className="text-left">
+                  <div className="inline-block ">
+                    <Skeleton>Typing...</Skeleton>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+          <div ref={messagesEndRef} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+          className="flex items-center gap-2"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+          <input
+            type="text"
+            placeholder="Type your message..."
+            className="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring focus:border-blue-400"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+          <ShimmerButton className="shadow-2xl">
+            <span className="whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-white dark:from-white dark:to-slate-900/10 lg:text-lg">
+              <Send size={20} />
+            </span>
+          </ShimmerButton>
+        </form>
+      </div>
     </div>
   );
 }
