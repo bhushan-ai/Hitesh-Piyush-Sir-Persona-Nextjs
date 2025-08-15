@@ -1,14 +1,11 @@
 "use client";
 
 import { Send } from "lucide-react";
-import { use, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "./components/Header";
-import { ShineBorder } from "@/components/magicui/shine-border";
-import { TypingAnimation } from "@/components/magicui/typing-animation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { RippleButton } from "@/components/magicui/ripple-button";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
+import Footer from "./components/Footer";
 
 export default function Home() {
   const [message, setMessage] = useState([]);
@@ -70,7 +67,7 @@ export default function Home() {
 
   return (
     <div className="bg-black h-fit w-full">
-      <div className="min-h-screen bg-black text-white max-w-3xl mx-auto space-y-4">
+      <div className="min-h-screen text-white max-w-3xl mx-auto space-y-4">
         <Header />
         {/* Persona Selector */}
         <div className="flex item-center justify-center gap-5">
@@ -92,7 +89,7 @@ export default function Home() {
             </button>
           ))}
         </div>{" "}
-        <div className="border rounded-lg p-4 h-96 overflow-y-auto shadow scrollbar-hidden ">
+        <div className="border rounded-lg m-3 md:m-2 p-4 h-96 overflow-y-auto shadow scrollbar-hidden ">
           {message.length === 0 ? (
             <p className="text-gray-400 text-center">No messages yet...</p>
           ) : (
@@ -116,7 +113,6 @@ export default function Home() {
                 </div>
               ))}
 
-              {/* Typing animation when loading */}
               {loading && (
                 <div className="text-left">
                   <div className="inline-block ">
@@ -128,27 +124,32 @@ export default function Home() {
           )}
           <div ref={messagesEndRef} />
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="flex items-center gap-2"
-        >
-          <input
-            type="text"
-            placeholder="Type your message..."
-            className="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring focus:border-blue-400"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
+        <div className="m-2 md:m-2">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="flex items-center gap-2"
+          >
+            <input
+              type="text"
+              placeholder="Type your message..."
+              className="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring focus:border-blue-400"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
 
-          <ShimmerButton className="shadow-2xl">
-            <span className="whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-white dark:from-white dark:to-slate-900/10 lg:text-lg">
-              <Send size={20} />
-            </span>
-          </ShimmerButton>
-        </form>
+            <ShimmerButton className="shadow-2xl">
+              <span className="whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-white dark:from-white dark:to-slate-900/10 lg:text-lg">
+                <Send size={20} />
+              </span>
+            </ShimmerButton>
+          </form>
+        </div>{" "}
+        <div>
+          <Footer />
+        </div>
       </div>
     </div>
   );
