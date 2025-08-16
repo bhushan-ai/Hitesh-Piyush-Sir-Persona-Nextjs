@@ -293,7 +293,7 @@ AVOID:
         { role: "system", content: personaPrompt },
         { role: "user", content: input },
       ],
-      max_tokens: 500,
+      max_tokens: 150,
     });
 
     return new Response(

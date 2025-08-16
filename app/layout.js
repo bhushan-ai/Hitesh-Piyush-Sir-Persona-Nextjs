@@ -15,7 +15,7 @@ export const metadata = {
   title: "Ai Persona",
   description: "chat with ai",
   icons: {
-    icon: "../public/favicon.ico",
+    icon: "../public/icons8-ai-16 (1).png",
   },
 };
 
@@ -23,7 +23,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="../public/favicon.ico" />
+        <link rel="icon" href="../public/icons8-ai-16 (1).png" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
